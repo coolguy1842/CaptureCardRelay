@@ -172,8 +172,8 @@ void Application::initPipewire() {
         auto context = pw::context::create(m_pipewire.loop);
         if(!context) {
             SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Failed to create pipewire context: %s", context.error().message().c_str());
-
             cleanupPipewire();
+
             return;
         }
 
@@ -182,8 +182,8 @@ void Application::initPipewire() {
         auto core = pw::core::create(m_pipewire.context);
         if(!core) {
             SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Failed to create pipewire core: %s", core.error().message().c_str());
-
             cleanupPipewire();
+
             return;
         }
 
@@ -192,8 +192,8 @@ void Application::initPipewire() {
         auto registry = pw::registry::create(m_pipewire.core);
         if(!registry) {
             SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Failed to create pipewire registry: %s", registry.error().message().c_str());
-
             cleanupPipewire();
+
             return;
         }
 
@@ -205,8 +205,8 @@ void Application::initPipewire() {
         m_pipewire.core->run_once();
         if(m_pipewire.defaultSinkName.empty()) {
             SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Failed to get default playback device, using SDL3");
-
             cleanupPipewire();
+
             return;
         }
 
@@ -295,15 +295,15 @@ void Application::initPipewire() {
 
         if(!m_pipewire.virtualMic.inFL || !m_pipewire.virtualMic.inFR || !m_pipewire.virtualMic.outFL || !m_pipewire.virtualMic.outFR) {
             SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Failed to get all virtual microphone ports, using SDL3");
-
             cleanupPipewire();
+
             return;
         }
     }
     catch(const std::exception& e) {
         SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Failed to initialize pipewire, using SDL3:\n%s", e.what());
-
         cleanupPipewire();
+
         return;
     }
 
@@ -454,7 +454,10 @@ void Application::_updateVolumePipewire() {
     }
 
     const float volume = getCubicVolume();
-    const auto params  = m_pipewire.core->wait(m_pipewire.virtualMic.node->params());
+
+    lock.unlock();
+    const auto params = m_pipewire.core->wait(m_pipewire.virtualMic.node->params());
+    lock.lock();
 
     for(const auto& [pod_id, pod] : params) {
         auto prop = pod.find_recursive(pipewire::spa::prop::channel_volumes);
@@ -466,7 +469,6 @@ void Application::_updateVolumePipewire() {
         auto cubic_volumes = channels | std::views::transform([volume](auto&&) { return volume; });
 
         prop->value().write<std::vector<float>>({ cubic_volumes.begin(), cubic_volumes.end() });
-
         m_pipewire.virtualMic.node->set_param(pod_id, 0, pod);
 
         lock.unlock();
