@@ -40,6 +40,8 @@ SDL_AppResult SDL_AppInit(void** /*userData*/, int argc, char** argv) {
     switch(argc) {
     case 1: break;
     case 2:
+        // std::span at() is only c++26 and i dont think the upgrade is needed
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
         settingsPath = args[1];
         if(settingsPath == "-h" || settingsPath == "--help") {
             usage(args);

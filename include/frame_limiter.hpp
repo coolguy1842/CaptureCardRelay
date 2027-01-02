@@ -1,4 +1,6 @@
-#pragma once
+#ifndef FRAME_LIMITER
+#define FRAME_LIMITER
+
 #include <SDL3/SDL.h>
 
 // original: https://github.com/flightlessmango/MangoHud/blob/master/mangohud-next/client/fps_limiter.h
@@ -63,3 +65,5 @@ private:
     [[nodiscard]] SDL_Time calculateSleepTime(SDL_Time start, SDL_Time end) const;
     void doSleep(SDL_Time sleepTime);
 };
+
+#endif

@@ -85,7 +85,7 @@ Application::Application(const std::optional<std::string>& settingsPath)
         return;
     }
 
-    m_renderData.fonts.push_back(TTF_OpenFontIO(SDL_IOFromConstMem(reinterpret_cast<const void*>(damase_v2), sizeof(damase_v2)), true, 40.0f));
+    m_renderData.fonts.push_back(TTF_OpenFontIO(SDL_IOFromConstMem(reinterpret_cast<const void*>(damase_v2.data()), damase_v2.size()), true, 40.0f));
     if(m_renderData.fonts.back() == nullptr) {
         SDL_LogError(SDL_LOG_CATEGORY_ERROR, "FATAL: Couldn't open font: %s", SDL_GetError());
         setShouldQuit();
@@ -266,6 +266,11 @@ SDL_AppResult Application::loop() {
 }
 
 void Application::update() {
+    if(m_nextCamera.has_value()) {
+        setCamera(m_nextCamera.value());
+        m_nextCamera = std::nullopt;
+    }
+
 #ifdef ENABLE_PIPEWIRE
     if(m_usingPipewire) {
         m_pipewire.core->run_once();
@@ -282,11 +287,6 @@ void Application::update() {
         if(m_nextRecordingDevice.has_value()) {
             setRecordingDeviceSDL(m_nextRecordingDevice.value());
             m_nextRecordingDevice = std::nullopt;
-        }
-
-        if(m_nextCamera.has_value()) {
-            setCamera(m_nextCamera.value());
-            m_nextCamera = std::nullopt;
         }
     }
 

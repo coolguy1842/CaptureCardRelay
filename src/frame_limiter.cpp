@@ -44,7 +44,7 @@ float FrameLimiter::frameTime() {
     else {
         // use rolling average: https://stackoverflow.com/questions/12636613/how-to-calculate-moving-average-without-keeping-the-count-and-data-total#comment79377875_23493727
         m_timings = {
-            .average = (m_timings.average * (maxFrameTimes - 1) + ms) / maxFrameTimes,
+            .average = ((m_timings.average * (maxFrameTimes - 1)) + ms) / maxFrameTimes,
             .min     = SDL_min(m_timings.min, ms),
             .max     = SDL_max(m_timings.max, ms),
         };

@@ -264,7 +264,8 @@ void Application::initPipewire() {
 
                     continue;
                 }
-                else if(channel == "FR") {
+
+                if(channel == "FR") {
                     m_pipewire.virtualMic.inFR = std::move(port);
                     it                         = m_pipewire.ports.erase(it);
 
@@ -279,7 +280,8 @@ void Application::initPipewire() {
 
                     continue;
                 }
-                else if(channel == "FR") {
+
+                if(channel == "FR") {
                     m_pipewire.virtualMic.outFR = std::move(port);
                     it                          = m_pipewire.ports.erase(it);
 
@@ -349,8 +351,8 @@ void Application::updatePipewireLink() {
     m_pipewire.core->run_once();
     lock.lock();
 
-    std::string sinkName = m_pipewire.sinks[0].name;
-    uint32_t sinkNode    = m_pipewire.sinks[0].node.id();
+    std::string sinkName = m_pipewire.sinks.at(0).name;
+    uint32_t sinkNode    = m_pipewire.sinks.at(0).node.id();
 
     for(auto& sink : m_pipewire.sinks) {
         if(sink.node.props()["node.name"] == m_pipewire.defaultSinkName) {

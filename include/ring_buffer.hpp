@@ -1,3 +1,6 @@
+#ifndef RING_BUFFER
+#define RING_BUFFER
+
 #include <SDL3/SDL.h>
 #include <atomic>
 #include <cstdint>
@@ -38,3 +41,5 @@ private:
     size_t m_audioBufferSize;
     size_t m_numAudioBuffers;
 };
+
+#endif

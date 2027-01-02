@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <ring_buffer.hpp>
 #include <span>
+#include <utility>
 #include <vector>
 
 // https://embeddedartistry.com/blog/2017/05/17/creating-a-circular-buffer-in-c-and-c/ used as a guide for logic
@@ -112,7 +113,7 @@ int32_t RingBuffer::pop(SDL_AudioStream* stream, int needed) {
     }
 
     int32_t written = 0;
-    while(needed >= static_cast<int>(m_audioBufferSize)) {
+    while(std::cmp_greater_equal(needed, m_audioBufferSize)) {
         if(size() < m_audioBufferSize) {
             SDL_PutAudioStreamData(stream, m_emptyBuffer.data(), static_cast<int32_t>(m_emptyBuffer.size()));
 

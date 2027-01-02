@@ -196,7 +196,7 @@ void Application::openCamera() {
 
     SDL_CameraID camID = m_settings.getSelectedCamera();
     if(camID == 0) {
-        camID = m_cameras[0].id;
+        camID = m_cameras.at(0).id;
     }
 
 #ifndef __EMSCRIPTEN__
