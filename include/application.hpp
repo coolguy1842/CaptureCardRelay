@@ -1,5 +1,6 @@
-#ifndef __APPLICATION_HPP__
-#define __APPLICATION_HPP__
+#ifndef APPLICATION_HPP
+#define APPLICATION_HPP
+
 #define SDL_MAIN_NOIMPL
 
 #include <clay.h>

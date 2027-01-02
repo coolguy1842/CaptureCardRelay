@@ -3,12 +3,15 @@
 #include <clay_renderer_SDL3.hpp>
 #include <settings.hpp>
 
+// NOLINTBEGIN(bugprone-throwing-static-initialization)
 static const Clay_ElementId camerasContainerID          = CLAY_ID("CamerasContainer");
 static const Clay_ElementId pixelFormatContainerID      = CLAY_ID("PixelFormatContainer");
 static const Clay_ElementId recordingDevicesContainerID = CLAY_ID("RecordingDevicesContainer");
 static const Clay_ElementId displayModeContainerID      = CLAY_ID("DisplayModeContainer");
 static const Clay_ElementId scaleModeContainerID        = CLAY_ID("ScaleModeContainer");
 static const Clay_ElementId frameLimitTypeContainerID   = CLAY_ID("FrameLimitTypeContainer");
+static const Clay_ElementId settingsContainerID         = CLAY_ID("SettingsContainer");
+// NOLINTEND(bugprone-throwing-static-initialization)
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define CONTAINER_TITLE(title)                                                                                                                            \
@@ -233,7 +236,7 @@ void Application::BuildCameraLabel(const Application::CameraData& info) {
 
                 if(Clay_MouseClicked()) {
                     if(info.id != 0 && m_camera.id != info.id) {
-                        setCamera({ .id = info.id, .name = info.name });
+                        lazyChangeCamera(CameraInfo{ .id = info.id, .name = info.name });
                     }
 
                     m_activeDropdown = m_invalidDropdown;
@@ -848,7 +851,6 @@ void Application::BuildVolumeSettings() {
     }
 }
 
-const Clay_ElementId settingsContainerID = CLAY_ID("SettingsContainer");
 void Application::BuildSettingsMenu() {
     if(!m_settingsActive) {
         return;

@@ -9,7 +9,7 @@
 
 Clay_Dimensions SDL_MeasureText(Clay_StringSlice text, Clay_TextElementConfig* config, void* userData) {
     std::vector<TTF_Font*>& fonts = *reinterpret_cast<std::vector<TTF_Font*>*>(userData);
-    TTF_Font* font                = fonts[config->fontId];
+    TTF_Font* font                = fonts.at(config->fontId);
     int width                     = 0;
     int height                    = 0;
 
@@ -19,8 +19,8 @@ Clay_Dimensions SDL_MeasureText(Clay_StringSlice text, Clay_TextElementConfig* c
     }
 
     return Clay_Dimensions{
-        (float)width,
-        (float)height,
+        .width  = static_cast<float>(width),
+        .height = static_cast<float>(height),
     };
 }
 
@@ -42,16 +42,16 @@ void SDL_Clay_RenderArc(Clay_SDL3RendererData* rendererData, const SDL_FPoint& c
     const float angleStep     = (radEnd - radStart) / static_cast<float>(numCircleSegments);
     const float thicknessStep = 0.4f; // arbitrary value to avoid overlapping lines. Changing THICKNESS_STEP or numCircleSegments might cause artifacts.
 
-    // NOLINTNEXTLINE(clang-analyzer-security.FloatLoopCounter)
+    // NOLINTNEXTLINE(clang-analyzer-security.FloatLoopCounter,bugprone-float-loop-counter)
     for(float t = thicknessStep; t < thickness - thicknessStep; t += thicknessStep) {
         std::vector<SDL_FPoint> points(numCircleSegments + 1);
         const float clampedRadius = SDL_max(radius - t, 1.0f);
 
         for(size_t i = 0; i <= numCircleSegments; i++) {
             const float angle = radStart + (static_cast<float>(i) * angleStep);
-            points[i]         = SDL_FPoint{
-                SDL_roundf(center.x + (SDL_cosf(angle) * clampedRadius)),
-                SDL_roundf(center.y + (SDL_sinf(angle) * clampedRadius))
+            points.at(i)      = SDL_FPoint{
+                .x = SDL_roundf(center.x + (SDL_cosf(angle) * clampedRadius)),
+                .y = SDL_roundf(center.y + (SDL_sinf(angle) * clampedRadius)),
             };
         }
 
@@ -78,19 +78,19 @@ void SDL_Clay_RenderFilledArc(Clay_SDL3RendererData* rendererData, const SDL_FPo
     std::vector<SDL_Vertex> vertices(totalVertices);
     std::vector<int> indices(totalIndices);
 
-    const float clampedRadius = SDL_max(radius, 1.0f);
-    vertices[vertexCount++]   = { .position = { center.x, center.y }, .color = color, .tex_coord = { 0, 0 } };
+    const float clampedRadius  = SDL_max(radius, 1.0f);
+    vertices.at(vertexCount++) = { .position = { center.x, center.y }, .color = color, .tex_coord = { 0, 0 } };
 
     for(size_t i = 0; i <= numCircleSegments; i++) {
         const float angle = radStart + (static_cast<float>(i) * angleStep);
         float x           = center.x + (SDL_cosf(angle) * clampedRadius);
         float y           = center.y + (SDL_sinf(angle) * clampedRadius);
 
-        vertices[vertexCount++] = { .position = { x, y }, .color = color, .tex_coord = { 0, 0 } };
+        vertices.at(vertexCount++) = { .position = { x, y }, .color = color, .tex_coord = { 0, 0 } };
         if(vertexCount > 1) {
-            indices[indexCount++] = 0;
-            indices[indexCount++] = static_cast<int>(vertexCount - 1);
-            indices[indexCount++] = static_cast<int>(vertexCount - 2);
+            indices.at(indexCount++) = 0;
+            indices.at(indexCount++) = static_cast<int>(vertexCount - 1);
+            indices.at(indexCount++) = static_cast<int>(vertexCount - 2);
         }
     }
 
@@ -105,7 +105,7 @@ void SDL_Clay_RenderFillRoundedRect(Clay_SDL3RendererData* rendererData, const S
         .topLeft     = CLAY__MIN(radius.topLeft, minRadius),
         .topRight    = CLAY__MIN(radius.topRight, minRadius),
         .bottomLeft  = CLAY__MIN(radius.bottomLeft, minRadius),
-        .bottomRight = CLAY__MIN(radius.bottomRight, minRadius)
+        .bottomRight = CLAY__MIN(radius.bottomRight, minRadius),
     };
 
     const float top    = CLAY__MAX(clampedRadii.topLeft, clampedRadii.topRight);
@@ -164,6 +164,7 @@ bool SDL_Clay_FRectEqual(const SDL_FRect& a, const SDL_FRect& b) {
 namespace {
 // Clay_ElementID.id: text
 std::unordered_map<uint32_t, TTF_Text*> s_textMap;
+// NOLINTNEXTLINE(bugprone-throwing-static-initialization)
 std::stack<SDL_Rect> s_scissorStack;
 }; // namespace
 
@@ -207,7 +208,7 @@ void SDL_Clay_RenderClayCommands(Clay_SDL3RendererData* rendererData, Clay_Rende
         case CLAY_RENDER_COMMAND_TYPE_TEXT: {
             const Clay_TextRenderData* config = &rcmd->renderData.text;
 
-            TTF_Font* font = rendererData->fonts[config->fontId];
+            TTF_Font* font = rendererData->fonts.at(config->fontId);
             TTF_SetFontSize(font, config->fontSize);
 
             auto it = s_textMap.find(rcmd->id);
@@ -235,7 +236,7 @@ void SDL_Clay_RenderClayCommands(Clay_SDL3RendererData* rendererData, Clay_Rende
                 .topLeft     = SDL_min(config->cornerRadius.topLeft, minRadius),
                 .topRight    = SDL_min(config->cornerRadius.topRight, minRadius),
                 .bottomLeft  = SDL_min(config->cornerRadius.bottomLeft, minRadius),
-                .bottomRight = SDL_min(config->cornerRadius.bottomRight, minRadius)
+                .bottomRight = SDL_min(config->cornerRadius.bottomRight, minRadius),
             };
 
             // edges
@@ -243,16 +244,16 @@ void SDL_Clay_RenderClayCommands(Clay_SDL3RendererData* rendererData, Clay_Rende
             if(config->width.left > 0) {
                 const float starting_y = rect.y + clampedRadii.topLeft - 1;
                 const float length     = rect.h - clampedRadii.topLeft - clampedRadii.bottomLeft + 1;
-                const SDL_FRect line   = { rect.x, starting_y, (float)config->width.left, length };
+                const SDL_FRect line   = { .x = rect.x, .y = starting_y, .w = static_cast<float>(config->width.left), .h = length };
 
                 SDL_RenderFillRect(rendererData->renderer, &line);
             }
 
             if(config->width.right > 0) {
-                const float starting_x = rect.x + rect.w - (float)config->width.right - 0.5f;
+                const float starting_x = rect.x + rect.w - static_cast<float>(config->width.right) - 0.5f;
                 const float starting_y = rect.y + clampedRadii.topRight - 1;
                 const float length     = rect.h - clampedRadii.topRight - clampedRadii.bottomRight + 2;
-                const SDL_FRect line   = { starting_x, starting_y, (float)config->width.right, length };
+                const SDL_FRect line   = { .x = starting_x, .y = starting_y, .w = static_cast<float>(config->width.right), .h = length };
 
                 SDL_RenderFillRect(rendererData->renderer, &line);
             }
@@ -260,17 +261,17 @@ void SDL_Clay_RenderClayCommands(Clay_SDL3RendererData* rendererData, Clay_Rende
             if(config->width.top > 0) {
                 const float starting_x = rect.x + clampedRadii.topLeft - 1;
                 const float length     = rect.w - clampedRadii.topLeft - clampedRadii.topRight + 1;
-                const SDL_FRect line   = { starting_x, rect.y, length, (float)config->width.top };
+                const SDL_FRect line   = { .x = starting_x, .y = rect.y, .w = length, .h = static_cast<float>(config->width.top) };
 
                 SDL_RenderFillRect(rendererData->renderer, &line);
             }
 
             if(config->width.bottom > 0) {
                 const float starting_x = rect.x + clampedRadii.bottomLeft - 1;
-                const float starting_y = rect.y + rect.h - (float)config->width.bottom;
+                const float starting_y = rect.y + rect.h - static_cast<float>(config->width.bottom);
                 const float length     = rect.w - clampedRadii.bottomLeft - clampedRadii.bottomRight + 2;
 
-                const SDL_FRect line = { starting_x, starting_y, length, (float)config->width.bottom };
+                const SDL_FRect line = { .x = starting_x, .y = starting_y, .w = length, .h = static_cast<float>(config->width.bottom) };
                 SDL_RenderFillRect(rendererData->renderer, &line);
             }
 
@@ -279,14 +280,14 @@ void SDL_Clay_RenderClayCommands(Clay_SDL3RendererData* rendererData, Clay_Rende
                 const float centerX = rect.x + clampedRadii.topLeft - 0.5f;
                 const float centerY = rect.y + clampedRadii.topLeft - 0.5f;
 
-                SDL_Clay_RenderArc(rendererData, { centerX, centerY }, clampedRadii.topLeft, 180.0f, 270.0f, config->width.top, config->color);
+                SDL_Clay_RenderArc(rendererData, { .x = centerX, .y = centerY }, clampedRadii.topLeft, 180.0f, 270.0f, config->width.top, config->color);
             }
 
             if(config->cornerRadius.topRight > 0) {
                 const float centerX = rect.x + rect.w - clampedRadii.topRight - 1.5f;
                 const float centerY = rect.y + clampedRadii.topRight - 0.5f;
 
-                SDL_Clay_RenderArc(rendererData, { centerX, centerY }, clampedRadii.topRight, 270.0f, 360.0f, config->width.top, config->color);
+                SDL_Clay_RenderArc(rendererData, { .x = centerX, .y = centerY }, clampedRadii.topRight, 270.0f, 360.0f, config->width.top, config->color);
             }
 
             if(config->cornerRadius.bottomLeft > 0) {

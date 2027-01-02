@@ -1,5 +1,5 @@
-#ifndef __CLAY_RENDERER_SDL3_HPP__
-#define __CLAY_RENDERER_SDL3_HPP__
+#ifndef CLAY_RENDERER_SDL3_HPP
+#define CLAY_RENDERER_SDL3_HPP
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>

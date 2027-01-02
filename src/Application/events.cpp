@@ -157,7 +157,7 @@ SDL_AppResult Application::handleEvent(SDL_Event* event) {
 
                 const PipewireDevice* currentDevice = m_pipewire.currentSource;
                 if(currentDevice == nullptr) {
-                    setRecordingDevicePipewire(m_pipewire.sources[0]);
+                    setRecordingDevicePipewire(m_pipewire.sources.at(0));
 
                     break;
                 }

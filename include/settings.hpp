@@ -1,5 +1,5 @@
-#ifndef __SETTINGS_HPP__
-#define __SETTINGS_HPP__
+#ifndef SETTINGS_HPP
+#define SETTINGS_HPP
 
 #include <SDL3/SDL.h>
 #include <optional>
@@ -7,17 +7,19 @@
 #include <string>
 #include <unordered_map>
 
-#define MAX_VOLUME 150
-#define MIN_VOLUME 0
+constexpr int MAX_VOLUME = 150;
+constexpr int MIN_VOLUME = 0;
 
-#define MAX_FPS 250.0f
-#define MIN_FPS 0.0f
+constexpr float MAX_FPS = 250.0f;
+constexpr float MIN_FPS = 0.0f;
+
+// NOLINTBEGIN(cppcoreguidelines-use-enum-class)
 
 enum CameraDisplayMode : std::int8_t {
     DISPLAY_MODE_CONTAIN, // letterboxing or pillarboxing
     DISPLAY_MODE_COVER,   // covers the image to the display while maintaining aspect ratio, will hide content if needed
     DISPLAY_MODE_FILL,    // stretches to the display size
-    DISPLAY_MODE_NONE     // nothing is done to the image
+    DISPLAY_MODE_NONE,    // nothing is done to the image
 };
 
 enum FrameLimitType : std::int8_t {
@@ -37,6 +39,8 @@ enum PixelFormat {
     PIXEL_FORMAT_CAMERA = SDL_PIXELFORMAT_UNKNOWN,
     PIXEL_FORMAT_RGB24  = SDL_PIXELFORMAT_RGB24,
 };
+
+// NOLINTEND(cppcoreguidelines-use-enum-class)
 
 struct FrameLimitInfo {
     FrameLimitType type;

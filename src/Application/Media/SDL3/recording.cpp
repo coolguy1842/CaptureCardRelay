@@ -1,6 +1,7 @@
 #include <application.hpp>
 #include <format>
 #include <span>
+#include <utility>
 
 void Application::onRecordingCallback(void* userdata, SDL_AudioStream* stream, int available, int totalAmount) { reinterpret_cast<Application*>(userdata)->recordingCallbackHandler(stream, available, totalAmount); }
 void Application::recordingCallbackHandler(SDL_AudioStream* stream, int available, int /*totalAmount*/) { m_audioRingBuffer.push(stream, available); }
@@ -79,7 +80,7 @@ void Application::openAudioRecordingDevice() {
     SDL_Log("Opened recording device: %s", deviceInfo.name.c_str());
     SDL_GetAudioDeviceFormat(m_audioRecording.device, &m_audioRecording.spec, nullptr);
 
-    m_currentRecordingDevice = deviceInfo;
+    m_currentRecordingDevice = std::move(deviceInfo);
 
     m_audioRecording.stream = SDL_CreateAudioStream(&m_audioRecording.spec, &m_audioSpec);
     SDL_BindAudioStream(m_audioRecording.device, m_audioRecording.stream);

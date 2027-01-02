@@ -357,7 +357,14 @@ bool Settings::canSetDisplayMode() const {
 }
 
 CameraDisplayMode Settings::getDisplayMode() {
-    const int mode = std::atoi(getValue("displayMode").value_or(std::to_string(DEFAULT_DISPLAY_MODE)).c_str());
+    char* end = nullptr;
+
+    const std::string str = getValue("displayMode").value_or(std::to_string(DEFAULT_DISPLAY_MODE));
+    long mode             = std::strtol(str.c_str(), &end, 10);
+
+    if(end == str.c_str()) {
+        mode = DEFAULT_DISPLAY_MODE;
+    }
 
     switch(mode) {
     case DISPLAY_MODE_CONTAIN:
@@ -383,7 +390,14 @@ bool Settings::canSetScaleMode() const {
 }
 
 SDL_ScaleMode Settings::getScaleMode() {
-    const int mode = std::atoi(getValue("scaleMode").value_or(std::to_string(DEFAULT_SCALE_MODE)).c_str());
+    char* end = nullptr;
+
+    const std::string str = getValue("scaleMode").value_or(std::to_string(DEFAULT_SCALE_MODE));
+    long mode             = std::strtol(str.c_str(), &end, 10);
+
+    if(end == str.c_str()) {
+        mode = DEFAULT_SCALE_MODE;
+    }
 
     switch(mode) {
     case SDL_SCALEMODE_NEAREST:
@@ -408,7 +422,14 @@ bool Settings::canSetPixelFormat() const {
 }
 
 PixelFormat Settings::getPixelFormat() {
-    const int format = std::atoi(getValue("pixelFormat").value_or(std::to_string(DEFAULT_PIXEL_FORMAT)).c_str());
+    char* end = nullptr;
+
+    const std::string str = getValue("pixelFormat").value_or(std::to_string(DEFAULT_PIXEL_FORMAT));
+    long format           = std::strtol(str.c_str(), &end, 10);
+
+    if(end == str.c_str()) {
+        format = DEFAULT_PIXEL_FORMAT;
+    }
 
     switch(format) {
     case PIXEL_FORMAT_CAMERA:
@@ -439,7 +460,16 @@ bool Settings::canSetFrameLimitFPS() const {
 FrameLimitInfo Settings::getFrameLimitInfo() {
     FrameLimitInfo info = { .type = DEFAULT_FRAME_LIMIT_TYPE, .fps = DEFAULT_FRAME_LIMIT_FPS };
 
-    switch(std::atoi(getValue("frameLimitType").value_or(std::to_string(DEFAULT_FRAME_LIMIT_TYPE)).c_str())) {
+    char* end = nullptr;
+
+    std::string str = getValue("frameLimitType").value_or(std::to_string(DEFAULT_FRAME_LIMIT_TYPE));
+    long type       = std::strtol(str.c_str(), &end, 10);
+
+    if(end == str.c_str()) {
+        type = DEFAULT_FRAME_LIMIT_TYPE;
+    }
+
+    switch(type) {
     case FRAME_LIMIT_CAMERA:         info.type = FRAME_LIMIT_CAMERA; break;
     case FRAME_LIMIT_CAMERA_X_1_5:   info.type = FRAME_LIMIT_CAMERA_X_1_5; break;
     case FRAME_LIMIT_CAMERA_X_2_0:   info.type = FRAME_LIMIT_CAMERA_X_2_0; break;
@@ -450,9 +480,14 @@ FrameLimitInfo Settings::getFrameLimitInfo() {
     default:                         info.type = DEFAULT_FRAME_LIMIT_TYPE; break;
     }
 
-    const float fps = static_cast<float>(std::atof(getValue("frameLimitFPS").value_or(std::to_string(DEFAULT_FRAME_LIMIT_FPS)).c_str()));
-    info.fps        = std::clamp(fps, MIN_FPS, MAX_FPS);
+    str       = getValue("frameLimitFPS").value_or(std::to_string(DEFAULT_FRAME_LIMIT_FPS));
+    float fps = std::strtof(str.c_str(), &end);
 
+    if(end == str.c_str()) {
+        fps = DEFAULT_FRAME_LIMIT_FPS;
+    }
+
+    info.fps = std::clamp(fps, MIN_FPS, MAX_FPS);
     return info;
 }
 
@@ -487,7 +522,19 @@ bool Settings::canSetVolume() const {
     return canSet;
 }
 
-int Settings::getVolume() { return clampVolume(std::atoi(getValue("volume").value_or("100").c_str())); }
+int Settings::getVolume() {
+    char* end = nullptr;
+
+    std::string str = getValue("volume").value_or("100");
+    long volume     = std::strtol(str.c_str(), &end, 10);
+
+    if(end == str.c_str()) {
+        volume = 100;
+    }
+
+    return clampVolume(static_cast<int>(volume));
+}
+
 void Settings::setVolume(int volume) {
     volume = clampVolume(volume);
 
